@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit I: Git and GitHub basics | IT3661 Full Stack Development</title>
+<meta name="description" content="Learning material for Unit I of IT3661: version control with Git, branching, GitHub, pull requests and publishing with GitHub Pages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html">IT3661 Full Stack Development</a>
+    <nav class="nav" aria-label="Page links">
+      <a href="index.html">Course page</a>
+      <a class="lang-link" href="tamil-unit1.html" lang="ta" hreflang="ta">தமிழ்</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="block" style="border-top:0">
+  <div class="wrap doc">
+    <a class="back" href="index.html#schedule">Back to the weekly schedule</a>
+    <h1>Unit I learning material: Git and GitHub basics</h1>
+    <p class="meta-line">Use this in Week 2. It takes about 90 minutes with the practice tasks. You need a laptop with Git installed and a GitHub account. Outcome: CO1.</p>
+
+    <h2>1. Why we use version control</h2>
+    <p>Without version control, a project folder fills up with files called <code>report_final</code>, <code>report_final2</code> and <code>report_final_really</code>. Git records every change you choose to save, who made it and why. You can go back to any earlier version, and several people can work on the same project.</p>
+
+    <h2>2. Git and GitHub are different things</h2>
+    <p><strong>Git</strong> is a tool that runs on your computer and tracks changes. <strong>GitHub</strong> is a website that stores Git repositories online, so you can share them, work in a team and publish a site with GitHub Pages.</p>
+
+    <h2>3. One-time setup</h2>
+    <p>Install Git from git-scm.com. Check it with <code>git --version</code>. Then tell Git who you are:</p>
+<pre><code>git config --global user.name "Your Name"
+git config --global user.email "you@example.com"</code></pre>
+
+    <h2>4. The basic cycle</h2>
+    <p>A change moves through three places on your computer, and then to GitHub.</p>
+    <ol class="flow" aria-label="How a change moves from your folder to GitHub">
+      <li class="box"><strong>Working directory</strong>The files you edit</li>
+      <li class="step" aria-hidden="true">git add</li>
+      <li class="box"><strong>Staging area</strong>Changes chosen for the next save</li>
+      <li class="step" aria-hidden="true">git commit</li>
+      <li class="box"><strong>Local repository</strong>Saved snapshots</li>
+      <li class="step" aria-hidden="true">git push</li>
+      <li class="box"><strong>GitHub</strong>The remote copy</li>
+    </ol>
+<pre><code>git init                       # start tracking this folder
+git status                     # see what changed
+git add index.html             # stage a file
+git commit -m "Add home page"  # save a snapshot with a message
+git log --oneline              # see the history</code></pre>
+    <p>A good commit message is short and says what changed.</p>
+
+    <h2>5. Branches</h2>
+    <p>A branch is a separate line of work. It lets you try a new feature without touching the main code.</p>
+<pre><code>git branch                     # list branches
+git switch -c add-footer       # create a branch and move to it
+# edit files, then git add and git commit
+git switch main
+git merge add-footer           # bring the work into main</code></pre>
+    <p>If two branches changed the same lines, Git stops and marks the conflict in the file with <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>. Keep the lines you want, delete the markers, then run <code>git add</code> on the file and <code>git commit</code>.</p>
+
+    <h2>6. Working with GitHub</h2>
+    <p>Create an empty repository on GitHub, then connect your folder to it:</p>
+<pre><code>git remote add origin https://github.com/YOUR-USERNAME/my-site.git
+git branch -M main
+git push -u origin main</code></pre>
+    <p>Later, use <code>git pull</code> to get new changes and <code>git clone URL</code> to copy a repository to a new computer. If a push is rejected because GitHub has commits you do not have, run <code>git pull</code> first, then push again.</p>
+
+    <h2>7. Pull requests</h2>
+    <p>You push a branch and open a pull request on GitHub. Your teammates read the changes and comment. When they approve, the branch is merged.</p>
+
+    <h2>8. Publish with GitHub Pages</h2>
+    <ol class="steps">
+      <li>Make sure the <code>main</code> branch has an <code>index.html</code> file.</li>
+      <li>Open <strong>Settings</strong>, then <strong>Pages</strong>.</li>
+      <li>Choose <strong>Deploy from a branch</strong>, branch <code>main</code>, folder <code>/ (root)</code>, and select <strong>Save</strong>.</li>
+      <li>In a minute or two your site appears at <code>https://YOUR-USERNAME.github.io/REPOSITORY-NAME/</code>.</li>
+    </ol>
+
+    <h2>9. Practice tasks</h2>
+    <ol class="steps">
+      <li>In a new folder, create <code>index.html</code>, run <code>git init</code> and make your first commit.</li>
+      <li>Create a branch, add a footer to the page, and merge the branch into <code>main</code>.</li>
+      <li>Push to a new GitHub repository and publish it with GitHub Pages. This is Assignment 1 in Week 3.</li>
+    </ol>
+
+    <h2>10. Check yourself</h2>
+    <details><summary>What is the difference between <code>git add</code> and <code>git commit</code>?</summary><p><code>git add</code> moves changes to the staging area. <code>git commit</code> saves the staged changes as a snapshot.</p></details>
+    <details><summary>Are Git and GitHub the same thing?</summary><p>No. Git is the tool on your computer. GitHub is the online service that stores Git repositories.</p></details>
+    <details><summary>Which command shows the files that have changed?</summary><p><code>git status</code></p></details>
+    <details><summary>What is a merge conflict?</summary><p>Two branches changed the same lines, so Git cannot decide which version to keep. You decide and save the result.</p></details>
+    <details><summary>Your push was rejected. What do you do first?</summary><p>Run <code>git pull</code>, fix any conflicts, and push again.</p></details>
+
+    <h2>Common mistakes</h2>
+    <ul class="plain">
+      <li>Running <code>git commit</code> without <code>git add</code>. Nothing is saved.</li>
+      <li>Working on <code>main</code> by accident. Create a branch first.</li>
+      <li>Committing passwords or personal data to a public repository. Never do this.</li>
+    </ul>
+
+    <h2>Read more</h2>
+    <ul class="plain">
+      <li><a href="https://git-scm.com/book/en/v2">Pro Git</a>, the free Git book</li>
+      <li><a href="https://docs.github.com/en/pages">GitHub Pages documentation</a></li>
+    </ul>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Learning material for IT3661 Full Stack Development, SRM Valliammai Engineering College.</p>
+    <p>Prepared with AI assistance and checked by the course coordinator.</p>
+  </div>
+</footer>
+</body>
+</html>
