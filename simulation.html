@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why is data undefined? | IT3661</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#f6f7fb;color:#182033;line-height:1.5}
+main{max-width:900px;margin:auto;padding:16px}
+h1{font-size:1.6rem;margin:.4em 0}h2{font-size:1rem;margin:0 0 6px}
+a{color:#1d4ed8}
+button,select{font:inherit;padding:8px 14px;border:1px solid #64748b;border-radius:6px;background:#fff;color:#182033;cursor:pointer}
+button[aria-pressed=true],#next{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.box{background:#fff;border:1px solid #d5dae5;border-radius:8px;padding:12px;min-width:0}
+pre{margin:0;font-size:.82rem;overflow-x:auto}
+pre span{display:block;padding:0 4px;min-height:1.5em;width:max-content;min-width:100%}
+pre span.on{background:#fde68a}
+#console{font-family:ui-monospace,monospace;font-size:.85rem;min-height:5em;white-space:pre-wrap}
+#explain{background:#e8efff;border-radius:8px;padding:12px;min-height:4.5em;margin:12px 0}
+</style>
+</head>
+<body>
+<main>
+<p><a href="index.html">&larr; Course home</a></p>
+<h1>Why is <code>data</code> undefined right after <code>fetch</code>?</h1>
+<p>Pick a program. Guess what the console will print, then step through it.</p>
+<div class="row" id="tabs"></div>
+<div class="row" id="serverRow"><label for="server">Server reply:</label>
+<select id="server"><option value="ok">200 OK</option><option value="404">404 Not Found</option><option value="net">Network failure</option></select></div>
+<div class="row">
+<button id="next">Next step</button><button id="back">Back</button><button id="reset">Restart</button><span id="count"></span>
+</div>
+<div id="explain" aria-live="polite"></div>
+<div class="grid">
+<div class="box"><h2>Code</h2><pre id="code"></pre></div>
+<div class="box"><h2>Console</h2><div id="console"></div></div>
+<div class="box"><h2>Running now</h2><div id="stack"></div></div>
+<div class="box"><h2>Waiting for</h2><div id="wait"></div></div>
+</div>
+<p><strong>Rule to remember:</strong> <code>fetch</code> returns a promise at once. Use the data only inside <code>.then</code>, or after <code>await</code>.</p>
+</main>
+<script>
+// Each step: [line, explanation, running, waiting, new console line]
+const P = {
+then: {name:"1. The mistake", code:`console.log("1: start");
+let data;
+fetch("/api/product")
+  .then(res => res.json())
+  .then(body => {
+    data = body;
+    console.log("2: in then", data.name);
+  });
+console.log("3: after fetch", data);`, steps:()=>[
+[0,"The first line runs immediately.","main script","nothing","1: start"],
+[1,"data is declared with no value, so it is undefined.","main script","nothing"],
+[2,"fetch sends the request and returns a promise. JavaScript does not wait.","main script","reply from server"],
+[3,"The .then steps are only registered. They do not run yet.","main script","reply from server"],
+[8,"This line runs before the reply arrives, so data is still undefined.","main script","reply from server","3: after fetch undefined"],
+[3,"The main script has finished. The reply arrives, and res.json() starts reading the body.","first then","body to be read"],
+[5,"The body is ready. Only now does data get a value.","second then","nothing"],
+[6,"Inside then, the data can be used.","second then","nothing","2: in then Tomato"]]},
+await: {name:"2. async / await", code:`async function show() {
+  console.log("1: start");
+  const res = await fetch("/api/product");
+  const data = await res.json();
+  console.log("2: data", data.name);
+}
+show();
+console.log("3: after show()");`, steps:()=>[
+[6,"The script calls show().","main script","nothing"],
+[1,"Inside show(), code runs normally until the first await.","show()","nothing","1: start"],
+[2,"await pauses show() only. The rest of the page keeps running.","show()","reply from server"],
+[7,"The outside line runs while show() is still paused.","main script","reply from server","3: after show()"],
+[2,"The reply arrives, and show() resumes with res.","show()","nothing"],
+[3,"res.json() also returns a promise, so show() pauses again.","show()","body to be read"],
+[4,"data is ready, so it is safe to use.","show()","nothing","2: data Tomato"]]},
+err: {name:"3. Handling errors", code:`async function show() {
+  try {
+    const res = await fetch("/api/product");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    console.log(data.name);
+  } catch (err) {
+    console.log("caught:", err.message);
+  }
+}
+show();`, steps:k=>{
+const s=[[10,"The script calls show().","main script","nothing"],
+[2,"The request is sent, and show() pauses at await.","show()","reply from server"]];
+if(k==="net") return s.concat([[6,"No reply arrived, so fetch rejects and control jumps to catch.","show()","nothing"],
+[7,"The network error is reported.","show()","nothing","caught: Failed to fetch"]]);
+if(k==="404") return s.concat([[3,"A 404 is still a reply, so fetch does not reject. res.ok is false, so we throw the error ourselves.","show()","nothing"],
+[6,"The thrown error is caught here.","show()","nothing"],
+[7,"The HTTP error is reported.","show()","nothing","caught: HTTP 404"]]);
+return s.concat([[3,"res.ok is true, so nothing is thrown.","show()","nothing"],
+[4,"show() pauses while the body is read.","show()","body to be read"],
+[5,"The data is printed. catch is skipped.","show()","nothing","Tomato"]]);}}
+};
+const $=id=>document.getElementById(id);
+let cur="then", i=-1;
+function draw(){
+  const p=P[cur], s=p.steps($("server").value), st=s[i];
+  $("serverRow").style.display=cur==="err"?"flex":"none";
+  $("code").replaceChildren(...p.code.split("\n").map((t,n)=>{const e=document.createElement("span");e.textContent=t;if(st&&st[0]===n)e.className="on";return e;}));
+  $("explain").textContent=st?st[1]+(i===s.length-1?" The program has finished.":""):"Guess the console output first. Then press Next step.";
+  $("stack").textContent=!st?"not started":i===s.length-1?"finished":st[2];
+  $("wait").textContent=st?st[3]:"nothing";
+  $("console").textContent=s.slice(0,i+1).map(x=>x[4]).filter(Boolean).join("\n");
+  $("count").textContent="Step "+(i+1)+" of "+s.length;
+  $("next").disabled=i>=s.length-1; $("back").disabled=i<0;
+  [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===cur));
+}
+for(const k in P){const b=document.createElement("button");b.textContent=P[k].name;b.dataset.k=k;b.onclick=()=>{cur=k;i=-1;draw();};$("tabs").append(b);}
+$("next").onclick=()=>{i++;draw();};
+$("back").onclick=()=>{i--;draw();};
+$("reset").onclick=$("server").onchange=()=>{i=-1;draw();};
+draw();
+</script>
+</body>
+</html>
