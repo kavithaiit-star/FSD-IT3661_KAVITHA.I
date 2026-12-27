@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice quiz | IT3661 Full Stack Development</title>
+<meta name="description" content="A 12-question practice quiz for IT3661 Full Stack Development covering all five course outcomes, with points, streaks and levels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .quiz { max-width: 46rem; }
+  .quiz h1 { font-family: var(--font-head); font-weight: 800; font-size: clamp(1.9rem, 4.5vw, 2.7rem); line-height: 1.12; letter-spacing: -0.015em; margin: 0 0 0.6rem; }
+  .rules { margin: 0 0 1.25rem; padding-left: 1.2rem; }
+  .btn { font: inherit; font-family: var(--font-head); font-weight: 700; background: var(--brand); color: #fff; border: 2px solid var(--brand-deep); padding: 0.65rem 1.4rem; cursor: pointer; }
+  .btn:hover { background: var(--brand-deep); }
+  .btn.alt { background: var(--surface); color: var(--brand-deep); }
+  .btn.alt:hover { background: var(--l1); }
+  .status { display: flex; flex-wrap: wrap; gap: 0.3rem 1.5rem; justify-content: space-between; margin: 0 0 0.5rem; font-weight: 600; }
+  .bar { height: 10px; background: var(--l1); border: 1px solid var(--line); margin: 0 0 1.25rem; }
+  .bar > span { display: block; height: 100%; background: var(--brand); transition: width 0.25s; }
+  @media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } }
+  .card { background: var(--surface); border: 2px solid var(--ink); padding: 1.1rem 1.2rem; }
+  .qmeta { margin: 0 0 0.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .qtext { font-size: 1.2rem; margin: 0 0 1rem; font-weight: 600; }
+  .opts { display: grid; gap: 0.6rem; }
+  .opt { text-align: left; font: inherit; background: var(--paper); color: var(--ink); border: 2px solid var(--line); padding: 0.7rem 0.9rem; cursor: pointer; display: flex; gap: 0.6rem; align-items: baseline; }
+  .opt:hover:not(:disabled) { border-color: var(--brand); background: var(--l1); }
+  .opt:disabled { cursor: default; }
+  .opt .mark { font-family: var(--font-head); font-weight: 700; min-width: 1.4rem; }
+  .opt.right { border-color: #1b6e3a; background: #e3f3e8; }
+  .opt.wrong { border-color: #a32a1d; background: #fbe6e2; }
+  .feedback { margin: 1rem 0 0; padding: 0.8rem 1rem; border-left: 5px solid var(--brand); background: var(--l1); }
+  .feedback.ok { border-left-color: #1b6e3a; }
+  .feedback.no { border-left-color: #a32a1d; }
+  .feedback strong { font-family: var(--font-head); }
+  .next { margin-top: 1rem; }
+  .result h2 { font-family: var(--font-head); margin: 0 0 0.25rem; font-size: 1.6rem; }
+  .big { font-family: var(--font-head); font-weight: 800; font-size: 2.4rem; margin: 0; }
+  .stats { display: flex; flex-wrap: wrap; gap: 0.3rem 2rem; margin: 0.5rem 0 1rem; color: var(--muted); }
+  .stats strong { color: var(--ink); }
+  table.co { min-width: 0; margin: 0.5rem 0 1rem; }
+  table.co td, table.co th { padding: 0.5rem 0.7rem; }
+  .meter { display: inline-block; width: 7rem; height: 0.7rem; background: var(--l1); border: 1px solid var(--line); vertical-align: middle; }
+  .meter > i { display: block; height: 100%; background: var(--brand); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html">IT3661 Full Stack Development</a>
+    <nav class="nav" aria-label="Page links"><a href="index.html">Course page</a></nav>
+  </div>
+</header>
+
+<main id="main" class="block" style="border-top:0">
+  <div class="wrap quiz">
+    <h1>Practice quiz: build your stack</h1>
+
+    <section id="start" aria-labelledby="start-h">
+      <h2 id="start-h" style="font-family:var(--font-head);font-size:1.3rem;margin:0 0 0.5rem">Twelve questions, all five course outcomes</h2>
+      <ul class="rules">
+        <li>You earn <strong>10 points</strong> for each correct answer.</li>
+        <li>From your third correct answer in a row, you earn a <strong>streak bonus of 5 points</strong> for every further correct answer.</li>
+        <li>The maximum is <strong>170 points</strong>. Your level is Starter, Builder, Developer or Full Stack Hero.</li>
+        <li>Nothing is saved or sent anywhere, so play as often as you like. Answers appear in a new order each time.</li>
+      </ul>
+      <button class="btn" id="startBtn" type="button">Start the quiz</button>
+    </section>
+
+    <section id="play" class="hidden" aria-label="Quiz">
+      <div class="status" aria-live="off">
+        <span id="qcount">Question 1 of 12</span>
+        <span>Points: <strong id="points">0</strong></span>
+        <span>Streak: <strong id="streak">0</strong></span>
+      </div>
+      <div class="bar" aria-hidden="true"><span id="bar" style="width:0%"></span></div>
+      <div class="card">
+        <p class="qmeta"><span class="tag" id="coTag">CO1</span><span class="tag" id="bloomTag">K1</span></p>
+        <fieldset style="border:0;margin:0;padding:0;min-width:0">
+          <legend class="qtext" id="qtext"></legend>
+          <div class="opts" id="opts"></div>
+        </fieldset>
+        <div id="feedback" class="feedback hidden" role="status" aria-live="polite"></div>
+        <button class="btn next hidden" id="nextBtn" type="button">Next question</button>
+      </div>
+    </section>
+
+    <section id="result" class="hidden result" aria-labelledby="result-h">
+      <div class="card">
+        <h2 id="result-h">Your result</h2>
+        <p class="big"><span id="finalPoints">0</span> points</p>
+        <p id="levelLine" style="font-size:1.2rem;font-weight:600;margin:0.2rem 0"></p>
+        <p class="stats"><span>Correct: <strong id="finalCorrect"></strong></span><span>Best streak: <strong id="finalStreak"></strong></span></p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Score by course outcome">
+          <table class="co">
+            <caption>Score by course outcome</caption>
+            <thead><tr><th scope="col">Outcome</th><th scope="col">Correct</th><th scope="col">Score</th></tr></thead>
+            <tbody id="coRows"></tbody>
+          </table>
+        </div>
+        <p id="advice"></p>
+        <button class="btn" id="againBtn" type="button">Play again</button>
+        <a class="btn alt" href="index.html#outcomes" style="display:inline-block;text-decoration:none;margin-left:0.5rem">See the course outcomes</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Practice quiz for IT3661 Full Stack Development, SRM Valliammai Engineering College.</p>
+    <p>Prepared with AI assistance and checked by the course coordinator.</p>
+  </div>
+</footer>
+
+<script>
+const QUESTIONS = [
+  { co: "CO1", bloom: "K1", q: "Which command saves the staged changes as a snapshot together with a message?",
+    options: ["<code>git add</code>", "<code>git commit -m \"message\"</code>", "<code>git push</code>", "<code>git init</code>"], answer: 1,
+    why: "<code>git add</code> only stages changes. <code>git commit -m</code> saves them with a message. <code>git push</code> sends saved commits to GitHub." },
+  { co: "CO1", bloom: "K3", q: "Two branches changed the same line of <code>index.html</code>. What happens when you run <code>git merge</code>?",
+    options: ["Git keeps the newer line automatically and does not tell you", "Git stops and marks a conflict in the file for you to resolve", "Git deletes one of the two branches to avoid the problem", "Git merges both lines into one and the file is corrupted"], answer: 1,
+    why: "Git cannot decide which line is right, so it marks the conflict with <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>. You edit the file, run <code>git add</code>, then commit." },
+  { co: "CO1", bloom: "K3", q: "A page must show two columns on a laptop but one column on a phone. Which CSS feature do you use?",
+    options: ["The <code>z-index</code> property", "A media query", "The <code>font-family</code> property", "The <code>position: fixed</code> rule"], answer: 1,
+    why: "A media query, for example <code>@media (max-width: 600px)</code>, applies different rules depending on the screen width." },
+  { co: "CO2", bloom: "K2", q: "What does this code print? <code>const r = fetch(url); console.log(r);</code>",
+    options: ["The JSON data from the server", "The HTTP status code", "A Promise object", "undefined"], answer: 2,
+    why: "<code>fetch</code> returns a Promise straight away, before the response arrives. Use <code>await</code> or <code>.then()</code> to get the response." },
+  { co: "CO2", bloom: "K3", q: "A <code>fetch</code> request gets an HTTP 404 response. What happens to the promise?",
+    options: ["It is rejected, so the <code>catch</code> block runs", "It is resolved, and <code>response.ok</code> is false", "The browser reloads the page", "The browser shows an alert"], answer: 1,
+    why: "<code>fetch</code> rejects only when the network fails. A 404 still resolves, so you must check <code>response.ok</code> or <code>response.status</code> yourself." },
+  { co: "CO2", bloom: "K1", q: "What does <code>JSON.stringify({id: 1})</code> return?",
+    options: ["An object", "A promise", "A number", "A string"], answer: 3,
+    why: "It converts the object to JSON text, the string <code>{\"id\":1}</code>. <code>JSON.parse</code> does the opposite." },
+  { co: "CO3", bloom: "K1", q: "Which React hook keeps a value that makes the component render again when it changes?",
+    options: ["<code>useStyle</code>", "<code>useRouteName</code>", "<code>useState</code>", "<code>useSpring</code>"], answer: 2,
+    why: "<code>useState</code> returns the current value and a function to update it. Calling that function triggers a new render." },
+  { co: "CO3", bloom: "K2", q: "In a controlled input in a React form, where does the displayed value come from?",
+    options: ["From the component's state", "Only from the DOM element itself", "From the browser's cookies", "From the server on every key press"], answer: 0,
+    why: "A controlled input shows <code>value={state}</code> and updates the state in <code>onChange</code>, so React always knows what the field holds." },
+  { co: "CO4", bloom: "K2", q: "Which Spring annotation maps an HTTP GET request to a controller method?",
+    options: ["<code>@PostMapping</code>", "<code>@Autowired</code>", "<code>@Entity</code>", "<code>@GetMapping</code>"], answer: 3,
+    why: "<code>@GetMapping(\"/students/{id}\")</code> handles GET requests. <code>@PostMapping</code> handles POST, and <code>@Autowired</code> injects a dependency." },
+  { co: "CO4", bloom: "K3", q: "A client asks a REST API for student 99, who does not exist. Which status code is best?",
+    options: ["200 OK", "404 Not Found", "500 Internal Server Error", "301 Moved Permanently"], answer: 1,
+    why: "404 tells the client the resource does not exist. 200 would wrongly say it succeeded, and 500 means the server itself failed." },
+  { co: "CO5", bloom: "K4", q: "The table ORDERS(OrderID, OrderDate, CustID, CustName) has OrderID as its primary key, and CustName depends on CustID. Which normal form is violated?",
+    options: ["First normal form", "Second normal form", "Third normal form", "None: the table is fine"], answer: 2,
+    why: "CustName depends on CustID, which is not the key, so OrderID determines CustName only through CustID. This transitive dependency breaks third normal form. Move customers into their own table." },
+  { co: "CO5", bloom: "K2", q: "What is a sprint in agile development?",
+    options: ["A final round of testing carried out just before the release", "A meeting held at the end of the project to review what went wrong", "A cloud tool that deploys the application automatically", "A fixed short period, often two weeks, in which the team completes an agreed set of work"], answer: 3,
+    why: "A sprint is a time-boxed cycle. The team plans work at the start, builds it, and reviews the result at the end." }
+];
+const LEVELS = [[140, "Full Stack Hero"], [100, "Developer"], [60, "Builder"], [0, "Starter"]];
+const $ = (id) => document.getElementById(id);
+let order, i, points, streak, bestStreak, correctCount, byCO, locked;
+
+function shuffle(a) { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; }
+function show(id) { ["start", "play", "result"].forEach((s) => $(s).classList.toggle("hidden", s !== id)); }
+
+function begin() {
+  i = 0; points = 0; streak = 0; bestStreak = 0; correctCount = 0; locked = false;
+  byCO = {}; QUESTIONS.forEach((q) => { byCO[q.co] = byCO[q.co] || { right: 0, total: 0 }; byCO[q.co].total++; });
+  show("play"); render();
+}
+
+function render() {
+  const q = QUESTIONS[i]; locked = false;
+  $("qcount").textContent = "Question " + (i + 1) + " of " + QUESTIONS.length;
+  $("points").textContent = points; $("streak").textContent = streak;
+  $("bar").style.width = (i / QUESTIONS.length * 100) + "%";
+  $("coTag").textContent = q.co; $("bloomTag").textContent = "Bloom " + q.bloom;
+  $("qtext").innerHTML = q.q;
+  const box = $("opts"); box.innerHTML = "";
+  shuffle(q.options.map((text, idx) => ({ text, idx }))).forEach((o, n) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "opt"; b.dataset.idx = o.idx;
+    b.innerHTML = '<span class="mark" aria-hidden="true">' + String.fromCharCode(65 + n) + '</span><span>' + o.text + '</span>';
+    b.addEventListener("click", () => choose(o.idx, b));
+    box.appendChild(b);
+  });
+  $("feedback").className = "feedback hidden"; $("nextBtn").classList.add("hidden");
+  $("nextBtn").textContent = (i === QUESTIONS.length - 1) ? "See my result" : "Next question";
+  const first = box.querySelector("button"); if (first && i > 0) first.focus({ preventScroll: true });
+}
+
+function choose(idx, btn) {
+  if (locked) return; locked = true;
+  const q = QUESTIONS[i], ok = idx === q.answer;
+  let gain = 0, note = "";
+  if (ok) {
+    streak++; bestStreak = Math.max(bestStreak, streak); correctCount++; byCO[q.co].right++;
+    gain = 10; if (streak >= 3) { gain += 5; note = " (10 points + 5 streak bonus)"; } else { note = " (10 points)"; }
+    points += gain;
+  } else { streak = 0; }
+  document.querySelectorAll(".opt").forEach((b) => {
+    b.disabled = true;
+    const n = Number(b.dataset.idx), mark = b.querySelector(".mark");
+    if (n === q.answer) { b.classList.add("right"); mark.textContent = "\u2713"; }
+    else if (b === btn) { b.classList.add("wrong"); mark.textContent = "\u2717"; }
+  });
+  $("points").textContent = points; $("streak").textContent = streak;
+  const fb = $("feedback");
+  fb.className = "feedback " + (ok ? "ok" : "no");
+  fb.innerHTML = "<strong>" + (ok ? "Correct" + note + "." : "Not quite. The correct answer is marked.") + "</strong> " + q.why;
+  const nx = $("nextBtn"); nx.classList.remove("hidden"); nx.focus();
+}
+
+function finish() {
+  $("bar").style.width = "100%";
+  show("result");
+  $("finalPoints").textContent = points;
+  $("levelLine").textContent = "Level: " + LEVELS.find((l) => points >= l[0])[1];
+  $("finalCorrect").textContent = correctCount + " of " + QUESTIONS.length;
+  $("finalStreak").textContent = bestStreak;
+  const rows = $("coRows"); rows.innerHTML = "";
+  let weakest = null;
+  Object.keys(byCO).sort().forEach((co) => {
+    const s = byCO[co], pct = Math.round(s.right / s.total * 100);
+    if (!weakest || pct < weakest.pct) weakest = { co, pct };
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<th scope=\"row\">" + co + "</th><td>" + s.right + " of " + s.total + "</td><td><span class=\"meter\"><i style=\"width:" + pct + "%\"></i></span> " + pct + "%</td>";
+    rows.appendChild(tr);
+  });
+  $("advice").textContent = correctCount === QUESTIONS.length
+    ? "A perfect score. Try the Part 7 case discussion next, or help a friend with the topics they find difficult."
+    : "Revise " + weakest.co + " first, because it had your lowest score. Then play again to beat your points. Questions come in a different order each time.";
+  $("result-h").focus && $("result-h").setAttribute("tabindex", "-1"); $("result-h").focus();
+}
+
+$("startBtn").addEventListener("click", begin);
+$("againBtn").addEventListener("click", begin);
+$("nextBtn").addEventListener("click", () => { if (i === QUESTIONS.length - 1) finish(); else { i++; render(); } });
+</script>
+</body>
+</html>
